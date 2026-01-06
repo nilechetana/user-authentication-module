@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Profile</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      width: 340px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 6px;
+      border: none;
+      background: #667eea;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #5a6fdc;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .back {
+      background: #888;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Edit Profile</h2>
+
+  <input type="text" id="name" placeholder="Name" />
+  <input type="email" id="email" placeholder="Email" disabled />
+
+  <button onclick="updateProfile()">Update Profile</button>
+  <button class="back" onclick="goBack()">Back</button>
+
+  <p id="msg" class="msg"></p>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please login again");
+  window.location.href = "login.html";
+}
+
+// Load profile data
+async function loadProfile() {
+  try {
+    const res = await fetch("http://127.0.0.1:5000/api/profile", {
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      document.getElementById("name").value = data.name;
+      document.getElementById("email").value = data.email;
+    } else {
+      alert("Failed to load profile");
+    }
+  } catch (err) {
+    alert("Server error");
+  }
+}
+
+loadProfile();
+
+// Update profile
+async function updateProfile() {
+  const name = document.getElementById("name").value;
+  const msg = document.getElementById("msg");
+
+  if (!name) {
+    msg.style.color = "red";
+    msg.innerText = "Name is required";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://127.0.0.1:5000/api/profile", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ name })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      msg.style.color = "green";
+      msg.innerText = "Profile updated successfully";
+
+      setTimeout(() => {
+        window.location.href = "profile.html";
+      }, 1500);
+    } else {
+      msg.style.color = "red";
+      msg.innerText = data.message || "Update failed";
+    }
+  } catch (err) {
+    msg.style.color = "red";
+    msg.innerText = "Server error";
+  }
+}
+
+function goBack() {
+  window.location.href = "profile.html";
+}
+</script>
+
+</body>
+</html>
